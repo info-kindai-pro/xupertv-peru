@@ -1,0 +1,81 @@
+name: Compilar XuperTV Perú
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 13 * * *"
+  push:
+    branches: [main]
+    paths:
+      - "scripts/**"
+      - "tests/**"
+      - ".github/workflows/peru.yml"
+
+permissions:
+  contents: read
+concurrency:
+  group: xuper-peru-release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: node --test tests/canal-inicio.test.cjs
+      - run: python scripts/build_release.py --repo "$PERU_REPO" --smoke-test
+        env:
+          PERU_REPO: ${{ github.repository }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: receta
+          path: dist/actualizacion.json
+          if-no-files-found: error
+          retention-days: 2
+
+  publish:
+    if: github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: receta
+          path: dist
+      - name: Publicar receta verificada
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TARGET_SHA: ${{ github.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag="$(jq -er '.release_tag' dist/actualizacion.json)"
+          [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-peru-[a-f0-9]{12}$ ]]
+          latest="$(gh release list --exclude-drafts --exclude-pre-releases --limit 100 --json isLatest,tagName --jq '.[] | select(.isLatest) | .tagName')"
+          if [[ "$latest" =~ ^v([0-9]+\.[0-9]+\.[0-9]+)-peru-[a-f0-9]{12}$ ]]; then
+            prior="${BASH_REMATCH[1]}"
+            proposed="$(jq -er '.upstream_version' dist/actualizacion.json)"
+            if [[ "$(printf '%s\n' "$prior" "$proposed" | sort -V | tail -1)" != "$proposed" ]]; then
+              echo "La versión propuesta es anterior al release activo." >&2
+              exit 1
+            fi
+          fi
+          if gh release view "$tag" --json tagName >/dev/null 2>&1; then
+            gh release download "$tag" --pattern actualizacion.json --output existente.json
+            cmp -s dist/actualizacion.json existente.json
+          else
+            gh release create "$tag" dist/actualizacion.json --target "$TARGET_SHA" \
+              --title "XuperTV Perú $tag" --notes "Receta validada. El LG puede descargar el IPK de origen y aplicarle el parche instalado." --latest
+          fi

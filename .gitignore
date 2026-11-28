@@ -1,0 +1,10 @@
+dist/
+*.ipk
+*.ipk.part
+__pycache__/
+*.pyc
+node_modules/
+.env*
+*.pem
+*.key
+webos_rsa*

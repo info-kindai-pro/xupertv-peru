@@ -1,0 +1,34 @@
+[
+  [
+    "function Ba(e,t,a){",
+    "\nfunction Ba(e,t,a){if(!e&&va===76182&&ua)return;"
+  ],
+  [
+    "function Pa(e){ya&&",
+    "function Pa(e){if(liveStartupPending)return;ya&&"
+  ],
+  [
+    "function qa(e,t){var a,n;e&&(",
+    "function qa(e,t){var a,n;e&&(liveStartupPending=!1,"
+  ],
+  [
+    "Z.channel=e,\"home\"===Z.screen&&0===Z.tab&&Ha(ka,e)",
+    "Z.channel=e,$[e]&&(liveStartupPending=!1,rememberLastLive($[e])),\"home\"===Z.screen&&0===Z.tab&&Ha(ka,e)"
+  ],
+  [
+    "e&&(e.channelCode||e.streamUrl)){if($&&$.length)",
+    "e&&(e.channelCode||e.streamUrl)){liveStartupPending=!1;rememberLastLive(e);if($&&$.length)"
+  ],
+  [
+    "var v=1===i,h=!(s&&s.hasMore&&c.length);ua=!0,Z.channel>=$.length&&(Z.channel=0),(v||h)&&(Ha(ka),\"player\"===Z.screen&&Z.channelsOpen&&pl()),$[Z.channel]&&fe&&(fe.textContent=$[Z.channel].name),\"player\"===Z.screen&&\"live\"===Z.playerMode?(v||h)&&gs():v&&Pa($[Z.channel])",
+    "var v=1===i,h=!(s&&s.hasMore&&c.length),restored=76182===n&&restoreStartupLive(h);ua=!0,Z.channel>=$.length&&(Z.channel=0),(v||h||restored)&&(Ha(ka),\"player\"===Z.screen&&Z.channelsOpen&&pl()),updateStartupLiveLabel(),\"player\"===Z.screen&&\"live\"===Z.playerMode?(v||h||restored)&&gs():(restored||v&&!liveStartupPending)&&Pa($[Z.channel])"
+  ],
+  [
+    "if(a&&ua)return Ha(ka),ja(\"Lista incompleta:",
+    "if(a&&ua)return 76182===n&&restoreStartupLive(!0)&&Pa($[Z.channel]),Ha(ka),ja(\"Lista incompleta:"
+  ],
+  [
+    "if($[Z.channel]&&fe&&(fe.textContent=$[Z.channel].name),Va(),",
+    "if(updateStartupLiveLabel(),Va(),"
+  ]
+]
