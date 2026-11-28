@@ -2,6 +2,8 @@
 
 Personalización local del port de CristiancoDEV. La app muestra **Port LG webOS Perú** y guarda el último canal seleccionado que tenga una estrella. Si no hay uno guardado disponible, abre **HBO Family** cuando está en el catálogo.
 
+La esquina superior muestra **by KindIA.pro**. Al abrir la app, el canal en vivo pasa a pantalla completa tras 15 segundos de reproducción sin usar el mando. Al pulsar Atrás puedes quedarte en el menú. El crédito original del port sigue en «Acerca de».
+
 **GitHub Actions → receta de publicación → LG → IPK original verificado → IPK Perú → instalador de webOS**
 
 Actions revisa publicaciones estables a diario y también puede ejecutarse manualmente. Descarga el original, valida su SHA-256, produce el IPK personalizado en el runner y simula la actualización con ese archivo. Publica solo `actualizacion.json` en Releases. El LG lee ese manifiesto por HTTPS, prepara la versión con el motor que se instaló inicialmente, verifica los archivos modificados y ofrece instalarla en la app. El IPK original, el generado, las claves y las credenciales quedan fuera de Git.

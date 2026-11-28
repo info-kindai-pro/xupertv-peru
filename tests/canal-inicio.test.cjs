@@ -55,3 +55,59 @@ test("Si falta HBO Family, elige un favorito disponible", () => {
   app.restoreStartupLive(true);
   assert.equal(app.$[app.Z.channel], news);
 });
+
+function preview() {
+  const app = open({liveFavorites: {1: true}});
+  app.$.push(hbo);
+  app.restoreStartupLive(true);
+  Object.assign(app.Z, {screen: "home", tab: 0});
+  let now = 1000;
+  let opened = 0;
+  let dialog = false;
+  Object.assign(app, {
+    Date: {now: () => now},
+    ha: {paused: false, currentTime: 1, readyState: 4},
+    Dt: {isOpen: () => dialog},
+    document: {hidden: false, querySelector: () => ({_activate: () => opened++})},
+    st: null, ct: null, dt: null, La: false,
+  });
+  return {
+    app,
+    showDialog(value) { dialog = value; },
+    advance(seconds) {
+      for (let i = 0; i < seconds; i++) {
+        app.observeHomePreview();
+        now += 1000;
+      }
+      return opened;
+    },
+  };
+}
+
+test("En la entrada el favorito se amplía una sola vez a los 15 segundos de reproducción", () => {
+  const tv = preview();
+  assert.equal(tv.advance(15), 0);
+  assert.equal(tv.advance(1), 1);
+  assert.equal(tv.advance(30), 1);
+});
+
+test("El mando, los diálogos y salir de TV en vivo reinician los 15 segundos", () => {
+  const tv = preview();
+  assert.equal(tv.advance(10), 0);
+  tv.app.resetHomeIdle();
+  assert.equal(tv.advance(10), 0);
+  tv.showDialog(true);
+  assert.equal(tv.advance(20), 0);
+  tv.showDialog(false);
+  tv.app.Z.tab = 2;
+  assert.equal(tv.advance(20), 0);
+  tv.app.Z.tab = 0;
+  tv.app.document.hidden = true;
+  assert.equal(tv.advance(20), 0);
+  tv.app.document.hidden = false;
+  tv.app.ha.paused = true;
+  assert.equal(tv.advance(20), 0);
+  tv.app.ha.paused = false;
+  assert.equal(tv.advance(15), 0);
+  assert.equal(tv.advance(1), 1);
+});

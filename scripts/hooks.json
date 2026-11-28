@@ -30,5 +30,25 @@
   [
     "if($[Z.channel]&&fe&&(fe.textContent=$[Z.channel].name),Va(),",
     "if(updateStartupLiveLabel(),Va(),"
+  ],
+  [
+    "a(\"div\",\"tabs-tag\",\"Por CristiancoDEV\")",
+    "a(\"div\",\"tabs-tag\",\"by KindIA.pro\")"
+  ],
+  [
+    "document.addEventListener(\"keydown\",Rt,!1)",
+    "listenForHomeActivity(),document.addEventListener(\"keydown\",Rt,!1)"
+  ],
+  [
+    "function Aa(){if(ma++,",
+    "function Aa(){resetHomeIdle();if(ma++,"
+  ],
+  [
+    "ha.ontimeupdate=function(){ha.currentTime>0&&r()}",
+    "ha.ontimeupdate=function(){if(a===ma&&ha.currentTime>0){r();observeHomePreview()}}"
+  ],
+  [
+    "function Kl(e,t,a){var n=",
+    "function Kl(e,t,a){if(e===\"live\")homeFullscreenUsed=true;var n="
   ]
 ]

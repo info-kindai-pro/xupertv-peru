@@ -1,4 +1,40 @@
 var liveStartupPending = true;
+var homeIdleSince = null;
+var homeLastFrameAt = 0;
+var homeFullscreenUsed = false;
+
+function resetHomeIdle() {
+  homeIdleSince = null;
+}
+
+function listenForHomeActivity() {
+  ["keydown", "mousemove", "mousedown", "touchstart", "wheel", "click",
+    "visibilitychange", "webkitvisibilitychange"].forEach(function (event) {
+    document.addEventListener(event, resetHomeIdle, true);
+  });
+}
+
+// Only advancing preview frames can open the live player. Back remains usable
+// for browsing after either an automatic or a manual fullscreen transition.
+function observeHomePreview() {
+  if (homeFullscreenUsed) return;
+  if (liveStartupPending || Z.screen !== "home" || Z.tab !== 0 ||
+      document.hidden || document.webkitHidden || Z.channelsOpen ||
+      Z.categoryPickerOpen || st || ct || dt || La || Dt.isOpen() ||
+      !ha || ha.paused || ha.ended || ha.error || ha.readyState < 2) {
+    resetHomeIdle();
+    return;
+  }
+  var now = Date.now();
+  if (homeIdleSince === null || now - homeLastFrameAt > 3000) homeIdleSince = now;
+  homeLastFrameAt = now;
+  if (now - homeIdleSince < 15000) return;
+  var button = document.querySelector("#screen-home .live-fullscreen");
+  if (button && button._activate) {
+    homeFullscreenUsed = true;
+    button._activate();
+  }
+}
 
 function isStartupFavorite(channel) {
   if (!channel) return false;
