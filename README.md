@@ -6,6 +6,14 @@ La esquina superior muestra **By KindAI.pro**. Al abrir la app, el canal en vivo
 
 Si dejaste una película o un episodio a medias, al abrir aparece **¿Continuar viendo?** con el título y el minuto. Pulsa OK para reanudar, o Atrás para descartar. Si dejas el mando quieto, el canal en vivo pasa a pantalla completa como siempre.
 
+### Historial, búsqueda y vista familiar
+
+En **Historial**, OK sobre una película o episodio pendiente reanuda desde el minuto guardado. En **Buscar**, selecciona el campo de texto, pulsa OK y usa el micrófono del teclado de LG o el dictado compatible de tu Magic Remote.
+
+La ficha muestra la clasificación disponible, el país y, en **En familia**, la fuente y los avisos. El [registro público IKLU](https://kavi.fi/wp-content/uploads/2020/03/aPI.pdf) proporciona edades y avisos de Finlandia. [Wikidata](https://www.wikidata.org/) aporta nombres traducidos, identificadores de IMDb y clasificaciones alternativas con su jurisdicción. La guía de padres de IMDb se abre cuando se identifica el título. Las clasificaciones de episodios se consultan por temporada y número.
+
+En **Filtrar catálogo → En familia** puedes elegir una edad máxima, mostrar fichas con clasificación, buscar fichas sin los cuatro avisos registrados o ver las que aprobaste en casa. «Consultar más títulos» revisa hasta ocho fichas del catálogo por tanda. Las fichas abiertas también se guardan en la caché del televisor. Los resultados se ordenan según los géneros de tus «Me gusta», favoritos e historial. Tus preferencias se guardan en el LG. Una ficha sin avisos registrados describe el registro consultado; la ausencia de escenas no está garantizada.
+
 **GitHub Actions → receta de publicación → LG → IPK original verificado → IPK Perú → instalador de webOS**
 
 Actions revisa publicaciones estables a diario y también puede ejecutarse manualmente. Descarga el original, valida su SHA-256, produce el IPK personalizado en el runner y simula la actualización con ese archivo. Publica solo `actualizacion.json` en Releases. El LG lee ese manifiesto por HTTPS, prepara la versión con el motor que se instaló inicialmente, verifica los archivos modificados y ofrece instalarla en la app. El IPK original, el generado, las claves y las credenciales quedan fuera de Git.

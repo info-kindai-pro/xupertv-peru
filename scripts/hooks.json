@@ -61,7 +61,7 @@
   ],
   [
     "function Rt(e){var t=e.keyCode",
-    "function Rt(e){if(handleStartupResumeKey(e))return;var t=e.keyCode"
+    "function Rt(e){if(familyKeyDown(e)||handleStartupResumeKey(e))return;var t=e.keyCode"
   ],
   [
     "function Ot(e){\"player\"!==e",
@@ -74,5 +74,45 @@
   [
     "series:!!_(n),episodeId:i&&i.id",
     "series:!!_(n),seasonId:i?String(n.seasonId||n.id):\"\",category:n.category||\"\",episodeId:i&&i.id"
+  ],
+  [
+    "function Bi(e){if(e){",
+    "function Bi(e){if(canResumeEntry(e)){playSavedEntry(e);return;}if(e){"
+  ],
+  [
+    "me.appendChild(p),e.tagline",
+    "familyBadge(p,e),me.appendChild(p),e.tagline"
+  ],
+  [
+    "_(e)&&P.push({glyph:\"bell\",label:\"Avisos\",kind:\"subscribe\"});",
+    "P.push({glyph:\"family\",label:\"En familia\",kind:\"family\"});_(e)&&P.push({glyph:\"bell\",label:\"Avisos\",kind:\"subscribe\"});"
+  ],
+  [
+    "if(\"fullscreen\"===e)$l(t,Z.detailEpisode);",
+    "if(\"family\"===e)openFamilyPanel(t);else if(\"fullscreen\"===e)$l(t,Z.detailEpisode);"
+  ],
+  [
+    "h=[{id:\"all\",label:\"Todo\"},{id:\"movies\",",
+    "h=[{id:\"all\",label:\"Todo\"},{id:\"family\",label:\"En familia\"},{id:\"movies\","
+  ],
+  [
+    "function Yn(e){var t=\"\",a=[],n=\"\";",
+    "function Yn(e){if(e===\"family\"){var origin=ct;Jn(!0);if(origin)St(origin);openFamilyPanel(null);return;}var t=\"\",a=[],n=\"\";"
+  ],
+  [
+    "we.appendChild(Le);for(var e=a(\"div\",\"kb-actions\")",
+    "enableNativeSearch(Le);we.appendChild(Le);for(var e=a(\"div\",\"kb-actions\")"
+  ],
+  [
+    "function ir(){try{Le&&Le.blur",
+    "function ir(keepEditor){if(!keepEditor)try{Le&&Le.blur"
+  ],
+  [
+    "Le&&Le.blur&&Le.blur()}catch(e){}try{document.activeElement&&document.activeElement.blur&&document.activeElement.blur()}catch(e){}Z.searchTimer",
+    "Le&&Le.blur&&Le.blur()}catch(e){}if(!keepEditor)try{document.activeElement&&document.activeElement.blur&&document.activeElement.blur()}catch(e){}Z.searchTimer"
+  ],
+  [
+    "else tr(\"\"),ir()}window.toggleSeasonPopup",
+    "else tr(\"\"),ir(document.activeElement===Le)}window.toggleSeasonPopup"
   ]
 ]

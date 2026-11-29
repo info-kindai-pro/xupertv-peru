@@ -226,7 +226,17 @@ function patchTar(tar, recipe, version, edition) {
       patched = bytes(JSON.stringify(meta, null, 2) + "\n", "utf8");
       files.appinfo_sha256 = digest(patched);
     }
-    if (name === app + "/index.html") {
+    if (name === service + "/services.json") {
+      var methods = JSON.parse(body.toString("utf8"));
+      var services = methods.services || [];
+      if (services.length !== 1 || services[0].name !== appId + ".service" ||
+          !Array.isArray(services[0].commands) || services[0].commands.some(function(c){return c.name === "familyRating";})) {
+        throw new Error("Declaración del servicio incompatible");
+      }
+      services[0].commands.push({name:"familyRating",public:false});
+      patched = bytes(JSON.stringify(methods, null, 2) + "\n", "utf8");
+      files.services_json_sha256 = digest(patched);
+    } else if (name === app + "/index.html") {
       patched = bytes(replaceOnce(body.toString("utf8").replace(/Xuper Port webOS/g, "XuperTV LG OS"), "Port LG webOS <span>CRISTIANCODEV</span>",
         "XuperTV <span>LG OS</span>"), "utf8");
       if (files.index_html_sha256) throw new Error("Miembro duplicado");
@@ -253,7 +263,7 @@ function patchTar(tar, recipe, version, edition) {
     pieces = pieces.concat(patched ? tarFile(header, patched) : [tar.slice(offset, paddedEnd)]);
     offset = paddedEnd;
   }
-  if (!verifiedIdentity || !updatedService || !files.app_js_sha256 || !files.index_html_sha256) {
+  if (!verifiedIdentity || !updatedService || !files.services_json_sha256 || !files.app_js_sha256 || !files.index_html_sha256) {
     throw new Error("Faltan archivos requeridos");
   }
   pieces.push(zeroes(1024));
@@ -292,7 +302,7 @@ function getManifest(repo, recipeId, cb) {
       m = JSON.parse(raw.toString("utf8"));
       if (m.schema !== 2 || m.repo !== repo || !validVersion(m.upstream_version) ||
           !validDigest(m.recipe_sha256) || !validDigest(m.upstream_sha256) ||
-          !validDigest(m.appinfo_sha256) || !validDigest(m.app_js_sha256) || !validDigest(m.index_html_sha256) ||
+          !validDigest(m.services_json_sha256) || !validDigest(m.appinfo_sha256) || !validDigest(m.app_js_sha256) || !validDigest(m.index_html_sha256) ||
           !validDigest(m.updater_sha256) || !validDigest(m.edition_sha256)) {
         throw new Error("Receta de actualización inválida");
       }
@@ -370,6 +380,20 @@ function makeUpdater(config, install, installedVersion, relaunch) {
 }
 
 function attach(updater, install, installedVersion, relaunch) {
+  var init = updater.init;
+  updater.init = function (service) {
+    init(service);
+    // The app registers its loopback transport after updater.init returns.
+    process.nextTick(function () {
+      service.register("familyRating", function (message) {
+        module.exports.familyLookup(message.payload || {}, function (err, result) {
+          if (err) return message.respond({returnValue:false, errorText:err.message});
+          result.returnValue = true;
+          message.respond(result);
+        });
+      });
+    });
+  };
   var scoped = makeUpdater(editionConfig, install, installedVersion, relaunch);
   updater.checkUpdate = scoped.checkUpdate;
   updater.applyUpdate = scoped.applyUpdate;
@@ -377,7 +401,7 @@ function attach(updater, install, installedVersion, relaunch) {
 
 function loadHelper() {
   var path = require("path");
-  return ["canal-inicio.js", "continuar-viendo.js"].map(function (file) {
+  return ["canal-inicio.js", "continuar-viendo.js", "family-ui.js"].map(function (file) {
     return fs.readFileSync(path.join(__dirname, file), "utf8").replace(/^\uFEFF/, "").replace(/\r\n/g, "\n");
   }).join("\n");
 }
@@ -392,6 +416,7 @@ function cli() {
   var expected = process.argv[6];
   if (repo && !validRepo(repo)) throw new Error("Usa el formato dueño/repositorio");
   var engine = fs.readFileSync(__filename, "utf8").replace(/\r\n/g, "\n");
+  engine += "\n" + fs.readFileSync(path.join(base, "family-source.cjs"), "utf8").replace(/\r\n/g, "\n");
   var helper = loadHelper();
   var hooks = JSON.parse(fs.readFileSync(path.join(base, "hooks.json"), "utf8"));
   var recipeId = digest(bytes(JSON.stringify([engine, helper, hooks, repo])));

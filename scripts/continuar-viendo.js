@@ -2,17 +2,18 @@ var resumeOffered = false;
 var resumeCard = null;
 var resumeEntry = null;
 
+function canResumeEntry(entry) {
+    if (!entry || !entry.id || !entry.title || (entry.series && !entry.episodeId)) return false;
+    var position = Number(entry.position);
+    var duration = Number(entry.duration);
+    if (!isFinite(position) || position < 5) return false;
+    if (duration > 0 && position >= duration - Math.min(25, duration * 0.05)) return false;
+    return Z.adultEnabled || !se({name: entry.title, category: entry.category});
+}
 function lastUnfinished() {
   var history = ae.history || [];
   for (var i = 0; i < history.length; i++) {
-    var entry = history[i];
-    if (!entry || !entry.id || !entry.title || (entry.series && !entry.episodeId)) continue;
-    var position = Number(entry.position);
-    var duration = Number(entry.duration);
-    if (!isFinite(position) || position < 5) continue;
-    if (duration > 0 && position >= duration - Math.min(25, duration * 0.05)) continue;
-    if (!Z.adultEnabled && se({name: entry.title, category: entry.category})) continue;
-    return entry;
+    if (canResumeEntry(history[i])) return history[i];
   }
   return null;
 }
@@ -27,6 +28,10 @@ function acceptStartupResume() {
   var entry = resumeEntry;
   dismissStartupResume();
   if (!entry) return;
+  playSavedEntry(entry);
+}
+
+function playSavedEntry(entry) {
   var item;
   for (var i = 0; i < u.length; i++) {
     if (String(u[i].id) === String(entry.id)) {
