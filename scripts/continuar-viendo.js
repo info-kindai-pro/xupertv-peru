@@ -121,12 +121,30 @@ function saveLeavingVod() {
       Pe && Pe.readyState >= 2 && !Pe.error && !Pe.seeking) Ni(ql(), Nl(), true);
 }
 
+var reopenWithHistory = false;
+function onResumeVisibility() {
+  if (document.hidden || document.webkitHidden) {
+    if (!reopenWithHistory && Z.playerMode === "vod" && Z.playerItem &&
+        (Z.screen === "player" || Z.screen === "detail") && Pe && Pe.readyState >= 2) {
+      reopenWithHistory = true;
+      // The native stop records the playhead and releases the decoder.
+      var position = ql();
+      var duration = Nl();
+      Hl();
+      Ni(position, duration, true);
+    }
+  } else if (reopenWithHistory) {
+    reopenWithHistory = false;
+    window.location.reload();
+  }
+}
+
 function listenForResumeActivity() {
   document.addEventListener("click", function (event) {
     if (resumeCard && !resumeCard.contains(event.target)) dismissStartupResume();
   }, true);
-  document.addEventListener("visibilitychange", function () {
-    if (document.hidden) saveLeavingVod();
-  }, false);
+  document.addEventListener("visibilitychange", onResumeVisibility, false);
+  document.addEventListener("webkitvisibilitychange", onResumeVisibility, false);
+  document.addEventListener("webOSRelaunch", onResumeVisibility, false);
   window.addEventListener("pagehide", saveLeavingVod, false);
 }

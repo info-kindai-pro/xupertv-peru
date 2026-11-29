@@ -54,3 +54,20 @@ test("Sin historial pendiente, OK conserva su función habitual", () => {
   assert.equal(tv.elements.length, 0);
   assert.equal(tv.press(13), false);
 });
+
+test("Una película suspendida vuelve a la entrada una sola vez al reabrir", () => {
+  const {ctx} = app([movie]);
+  let stopped = 0, reopened = 0;
+  Object.assign(ctx.Z, {screen: "player", playerMode: "vod", playerItem: movie});
+  Object.assign(ctx, {Pe: {readyState: 4}, ql: () => 1224, Nl: () => 6000,
+    Ni: (pos, dur) => { assert.equal(pos, 1224); assert.equal(dur, 6000); }, Hl: () => stopped++,
+    window: {location: {reload: () => reopened++}}});
+  ctx.document.hidden = true;
+  ctx.onResumeVisibility();
+  ctx.onResumeVisibility();
+  assert.equal(stopped, 1);
+  ctx.document.hidden = false;
+  ctx.onResumeVisibility();
+  ctx.onResumeVisibility();
+  assert.equal(reopened, 1);
+});
