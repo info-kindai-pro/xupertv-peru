@@ -133,7 +133,7 @@ function patchFrontend(source, recipe) {
     throw new Error("Cambió el punto de integración de actualizaciones");
   }
   return bytes(text.slice(0, left) +
-    'function Ja(e,t){return t(new Error("No se pudo consultar XuperTV Perú"));}' +
+    'function Ja(e,t){return t(new Error("No se pudo consultar XuperTV LG OS"));}' +
     text.slice(right), "utf8");
 }
 
@@ -222,10 +222,13 @@ function patchTar(tar, recipe, version, edition) {
       var meta = JSON.parse(body.toString("utf8"));
       if (meta.id !== appId || meta.version !== version || verifiedIdentity) throw new Error("App o versión inesperada");
       verifiedIdentity = true;
+      meta.title = "XuperTV LG OS";
+      patched = bytes(JSON.stringify(meta, null, 2) + "\n", "utf8");
+      files.appinfo_sha256 = digest(patched);
     }
     if (name === app + "/index.html") {
-      patched = bytes(replaceOnce(body.toString("utf8"), "Port LG webOS <span>CRISTIANCODEV</span>",
-        "Port LG webOS <span>Perú</span>"), "utf8");
+      patched = bytes(replaceOnce(body.toString("utf8").replace(/Xuper Port webOS/g, "XuperTV LG OS"), "Port LG webOS <span>CRISTIANCODEV</span>",
+        "XuperTV <span>LG OS</span>"), "utf8");
       if (files.index_html_sha256) throw new Error("Miembro duplicado");
       files.index_html_sha256 = digest(patched);
     } else if (name === app + "/js/app.js") {
@@ -289,7 +292,7 @@ function getManifest(repo, recipeId, cb) {
       m = JSON.parse(raw.toString("utf8"));
       if (m.schema !== 2 || m.repo !== repo || !validVersion(m.upstream_version) ||
           !validDigest(m.recipe_sha256) || !validDigest(m.upstream_sha256) ||
-          !validDigest(m.app_js_sha256) || !validDigest(m.index_html_sha256) ||
+          !validDigest(m.appinfo_sha256) || !validDigest(m.app_js_sha256) || !validDigest(m.index_html_sha256) ||
           !validDigest(m.updater_sha256) || !validDigest(m.edition_sha256)) {
         throw new Error("Receta de actualización inválida");
       }
@@ -315,7 +318,7 @@ function makeUpdater(config, install, installedVersion, relaunch) {
           latestVersion: m.upstream_version,
           currentVersion: currentVersion,
           ipkUrl: available ? manifestUrl : "",
-          changelog: "Port LG webOS Perú · conserva el último favorito",
+          changelog: "XuperTV LG OS · Continuar viendo",
           releaseDate: ""
         });
       });
@@ -337,14 +340,14 @@ function makeUpdater(config, install, installedVersion, relaunch) {
         if (savePath) fs.unlink(savePath, function () {});
         if (err) return done(err);
         offered = null;
-        progress("success", 100, "Actualización Perú instalada");
+        progress("success", 100, "Actualización instalada");
         done(null, {success:true});
         setTimeout(relaunch, 1000);
       });
       progress("downloading", 0, "Descargando el paquete original");
       download(upstreamUrl(version), maxIpk, function (err, original) {
         if (err) return finish(err);
-        progress("downloading", 80, "Aplicando el parche Perú");
+        progress("downloading", 80, "Preparando XuperTV LG OS");
         fs.readFile(__filename, function (readErr, edition) {
           if (readErr) return finish(readErr);
           build(original, config, version, m.upstream_sha256, edition, function (buildErr, packageData, files) {
@@ -356,7 +359,7 @@ function makeUpdater(config, install, installedVersion, relaunch) {
             fs.writeFile(target, packageData, {flag:"wx",mode:384}, function (writeErr) {
               if (writeErr) return finish(writeErr);
               savePath = target;
-              progress("installing", 100, "Instalando variante Perú");
+              progress("installing", 100, "Instalando XuperTV LG OS");
               install(savePath, function () {}, finish, version);
             });
           });
@@ -372,6 +375,13 @@ function attach(updater, install, installedVersion, relaunch) {
   updater.applyUpdate = scoped.applyUpdate;
 }
 
+function loadHelper() {
+  var path = require("path");
+  return ["canal-inicio.js", "continuar-viendo.js"].map(function (file) {
+    return fs.readFileSync(path.join(__dirname, file), "utf8").replace(/^\uFEFF/, "").replace(/\r\n/g, "\n");
+  }).join("\n");
+}
+
 function cli() {
   var path = require("path");
   var base = __dirname;
@@ -382,7 +392,7 @@ function cli() {
   var expected = process.argv[6];
   if (repo && !validRepo(repo)) throw new Error("Usa el formato dueño/repositorio");
   var engine = fs.readFileSync(__filename, "utf8").replace(/\r\n/g, "\n");
-  var helper = fs.readFileSync(path.join(base, "canal-inicio.js"), "utf8").replace(/^\uFEFF/, "").replace(/\r\n/g, "\n");
+  var helper = loadHelper();
   var hooks = JSON.parse(fs.readFileSync(path.join(base, "hooks.json"), "utf8"));
   var recipeId = digest(bytes(JSON.stringify([engine, helper, hooks, repo])));
   var config = {repo:repo, recipeId:recipeId, helper:helper, hooks:hooks};
@@ -395,5 +405,5 @@ function cli() {
   });
 }
 
-module.exports = {attach:attach, build:build, makeUpdater:makeUpdater, compare:compare};
+module.exports = {loadHelper:loadHelper, attach:attach, build:build, makeUpdater:makeUpdater, compare:compare};
 if (require.main === module) cli();

@@ -54,6 +54,7 @@ def data_inventory(path):
         service = f"usr/palm/services/{APP_ID}.service"
         app = f"usr/palm/applications/{APP_ID}"
         contents = {
+            "appinfo_sha256": f"{app}/appinfo.json",
             "app_js_sha256": f"{app}/js/app.js",
             "index_html_sha256": f"{app}/index.html",
             "updater_sha256": f"{service}/updater.js",

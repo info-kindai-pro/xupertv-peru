@@ -16,8 +16,7 @@ const config = {
   repo: manifest.repo,
   recipeId: manifest.recipe_sha256,
   tempDir: directory,
-  helper: fs.readFileSync(path.join(__dirname, "../scripts/canal-inicio.js"), "utf8")
-    .replace(/^\uFEFF/, "").replace(/\r\n/g, "\n"),
+  helper: require("../scripts/edition.cjs").loadHelper(),
   hooks: require("../scripts/hooks.json"),
 };
 

@@ -1,4 +1,4 @@
-name: Compilar XuperTV Perú
+name: Compilar XuperTV LG OS
 on:
   workflow_dispatch:
   schedule:
@@ -30,7 +30,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - run: node --test tests/canal-inicio.test.cjs
+      - run: node --test tests/*.test.cjs
       - run: python scripts/build_release.py --repo "$PERU_REPO" --smoke-test
         env:
           PERU_REPO: ${{ github.repository }}
@@ -77,5 +77,5 @@ jobs:
             cmp -s dist/actualizacion.json existente.json
           else
             gh release create "$tag" dist/actualizacion.json --target "$TARGET_SHA" \
-              --title "XuperTV Perú $tag" --notes "Receta validada. El LG puede descargar el IPK de origen y aplicarle el parche instalado." --latest
+              --title "XuperTV LG OS ${tag%%-peru-*}" --notes "Receta validada. El LG puede descargar el IPK de origen y aplicarle el parche instalado." --latest
           fi

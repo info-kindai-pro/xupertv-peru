@@ -1,8 +1,10 @@
-# XuperTV Perú para LG webOS
+# XuperTV LG OS
 
-Personalización local del port de CristiancoDEV. La app muestra **Port LG webOS Perú** y guarda el último canal seleccionado que tenga una estrella. Si no hay uno guardado disponible, abre **HBO Family** cuando está en el catálogo.
+Personalización local del port de CristiancoDEV. La app muestra **XuperTV LG OS** y guarda el último canal seleccionado que tenga una estrella. Si no hay uno guardado disponible, abre **HBO Family** cuando está en el catálogo.
 
-La esquina superior muestra **by KindIA.pro**. Al abrir la app, el canal en vivo pasa a pantalla completa tras 15 segundos de reproducción sin usar el mando. Al pulsar Atrás puedes quedarte en el menú. El crédito original del port sigue en «Acerca de».
+La esquina superior muestra **By KindAI.pro**. Al abrir la app, el canal en vivo pasa a pantalla completa tras 15 segundos de reproducción sin usar el mando. Al pulsar Atrás puedes quedarte en el menú. El crédito original del port sigue en «Acerca de».
+
+Si dejaste una película o un episodio a medias, al abrir aparece **¿Continuar viendo?** con el título y el minuto. Pulsa OK para reanudar, o Atrás para descartar. Si dejas el mando quieto, el canal en vivo pasa a pantalla completa como siempre.
 
 **GitHub Actions → receta de publicación → LG → IPK original verificado → IPK Perú → instalador de webOS**
 
@@ -11,7 +13,7 @@ Actions revisa publicaciones estables a diario y también puede ejecutarse manua
 ## Primera instalación
 
 1. Vincula este repositorio al dueño de GitHub que prefieras. Usa un repositorio público para que el LG pueda leer el manifiesto sin una cuenta ni un token. Anota el identificador exacto `dueño/repositorio`. Si usas un nombre alternativo, configura localmente el correo `noreply` que GitHub te asignó.
-2. Publica la rama `main` y comprueba el primer run de **Compilar XuperTV Perú**. Su Release debe tener el manifiesto `actualizacion.json`.
+2. Publica la rama `main` y comprueba el primer run de **Compilar XuperTV LG OS**. Su Release debe tener el manifiesto `actualizacion.json`.
 3. En este PC con Python 3.10+ y Node.js 22, genera el instalador inicial con el mismo identificador.
 
    ```powershell

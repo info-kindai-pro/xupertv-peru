@@ -33,11 +33,11 @@
   ],
   [
     "a(\"div\",\"tabs-tag\",\"Por CristiancoDEV\")",
-    "a(\"div\",\"tabs-tag\",\"by KindIA.pro\")"
+    "a(\"div\",\"tabs-tag\",\"By KindAI.pro\")"
   ],
   [
     "document.addEventListener(\"keydown\",Rt,!1)",
-    "listenForHomeActivity(),document.addEventListener(\"keydown\",Rt,!1)"
+    "listenForHomeActivity(),listenForResumeActivity(),document.addEventListener(\"keydown\",Rt,!1)"
   ],
   [
     "function Aa(){if(ma++,",
@@ -50,5 +50,29 @@
   [
     "function Kl(e,t,a){var n=",
     "function Kl(e,t,a){if(e===\"live\")homeFullscreenUsed=true;var n="
+  ],
+  [
+    "a(\"div\",\"tabs-word\",\"XUPER PORT WEBOS\")",
+    "a(\"div\",\"tabs-word\",\"XuperTV LG OS\")"
+  ],
+  [
+    "o&&o.classList.add(\"is-rail-open\")}catch(e){}}function Ht",
+    "o&&o.classList.add(\"is-rail-open\")}catch(e){}offerStartupResume()}function Ht"
+  ],
+  [
+    "function Rt(e){var t=e.keyCode",
+    "function Rt(e){if(handleStartupResumeKey(e))return;var t=e.keyCode"
+  ],
+  [
+    "function Ot(e){\"player\"!==e",
+    "function Ot(e){if(e!==\"home\")dismissStartupResume();\"player\"!==e"
+  ],
+  [
+    "function Qt(e,t){(Z.channelsOpen",
+    "function Qt(e,t){if(e!==0)dismissStartupResume();(Z.channelsOpen"
+  ],
+  [
+    "series:!!_(n),episodeId:i&&i.id",
+    "series:!!_(n),seasonId:i?String(n.seasonId||n.id):\"\",category:n.category||\"\",episodeId:i&&i.id"
   ]
 ]
